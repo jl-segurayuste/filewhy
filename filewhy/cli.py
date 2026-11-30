@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from filewhy import __version__
 from filewhy.plugin import SEVERITIES
 from filewhy.report import to_console, to_json, worst_severity
 from filewhy.runner import analyze_path, discover_checks
@@ -57,6 +58,7 @@ def _cmd_list_checks(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="filewhy")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_scan = sub.add_parser("scan", help="Analiza un fichero o carpeta")
