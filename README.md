@@ -1,5 +1,9 @@
 # filewhy
 
+[![CI](https://github.com/jl-segurayuste/filewhy/actions/workflows/ci.yml/badge.svg)](https://github.com/jl-segurayuste/filewhy/actions/workflows/ci.yml)
+[![Python 3.11–3.15](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.15-blue.svg)](https://github.com/jl-segurayuste/filewhy/blob/main/pyproject.toml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](https://github.com/jl-segurayuste/filewhy/blob/main/LICENSE)
+
 `file` con esteroides, pero como agregador: en vez de una herramienta por
 formato, un solo informe con las señales de riesgo que de verdad importan —
 sin ejecutar ni abrir nada peligroso.
@@ -20,7 +24,7 @@ Total: 2 hallazgo(s) en 2 de 15 fichero(s).
 
 ## Así se ve
 
-![Salida de filewhy sobre un proyecto de ejemplo](docs/img/demo.svg)
+![Salida de filewhy sobre un proyecto de ejemplo](https://raw.githubusercontent.com/jl-segurayuste/filewhy/main/docs/img/demo.svg)
 
 <sub>Ejecución real sobre una carpeta de descargas con un ejecutable disfrazado de PDF, un PDF con JavaScript y un ZIP con path traversal (todos los datos son ficticios).</sub>
 
