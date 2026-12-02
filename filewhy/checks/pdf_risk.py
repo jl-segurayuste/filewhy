@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import re
 from pathlib import Path
+from typing import Any
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
@@ -192,7 +193,7 @@ class PdfRiskCheck:
                 )
             )
 
-        actions: list[tuple[str, object]] = []
+        actions: list[tuple[str, Any]] = []
         try:
             if hasattr(catalog, "get"):
                 actions += [("la apertura del documento", a) for a in _iter_actions(catalog.get("/OpenAction"))]

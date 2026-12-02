@@ -26,7 +26,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: ruff check .
-      - run: pytest -q
+      - run: mypy filewhy
+      - run: pytest -q --cov
 
   dogfood:
     runs-on: ubuntu-latest
