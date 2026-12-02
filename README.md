@@ -1,5 +1,6 @@
 # filewhy
 
+[![PyPI](https://img.shields.io/pypi/v/filewhy.svg)](https://pypi.org/project/filewhy/)
 [![CI](https://github.com/jl-segurayuste/filewhy/actions/workflows/ci.yml/badge.svg)](https://github.com/jl-segurayuste/filewhy/actions/workflows/ci.yml)
 [![Python 3.11–3.15](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.15-blue.svg)](https://github.com/jl-segurayuste/filewhy/blob/main/pyproject.toml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](https://github.com/jl-segurayuste/filewhy/blob/main/LICENSE)
@@ -43,7 +44,9 @@ XLSX), y riesgos de PDF.
 Todavía no está en PyPI:
 
 ```bash
-pip install git+https://github.com/jl-segurayuste/filewhy.git
+pipx install filewhy    # recomendado para herramientas de línea de comandos
+# o bien
+pip install filewhy
 ```
 
 ## Uso
