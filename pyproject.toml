@@ -1,7 +1,7 @@
 [project]
 name = "filewhy"
 version = "0.2.6"
-description = "Agregador de señales de riesgo entre formatos de fichero (identidad real vs extensión, riesgos de ZIP/JAR/APK, riesgos de PDF) en un solo informe -- sin ejecutar ni abrir nada peligroso."
+description = "Agregador de señales de riesgo entre formatos de fichero: identidad real frente a extensión, riesgos de ZIP/JAR/APK y de PDF, sin ejecutar ni extraer nada."
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "José Luis Segura Yuste" }]

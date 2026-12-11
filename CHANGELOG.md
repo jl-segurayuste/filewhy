@@ -8,6 +8,7 @@ release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones an
 ## [Sin publicar]
 
 ### Interno
+- Descripción del paquete en PyPI igual que la del repositorio (más clara, sin «--»).
 - CI: comprobación de tipos con mypy y cobertura mínima en todos los jobs de tests.
 
 ## [0.2.6] — 2026-12-02
