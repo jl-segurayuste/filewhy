@@ -5,7 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones anteriores a la
 0.2.4 no tienen etiqueta: se publicaron solo en la rama principal.
 
-## [Sin publicar]
+## [0.3.0] — 2026-12-22
 
 ### Seguridad
 - Los nombres y textos de ficheros ajenos se escapan al mostrarlos: podían llevar secuencias que
@@ -92,7 +92,7 @@ release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones an
   (zip-slip, miembros ejecutables, posibles zip bombs) y riesgos de PDF (JavaScript embebido,
   apertura automática, ficheros embebidos y cifrado). Nunca ejecuta ni extrae nada.
 
-[Sin publicar]: https://github.com/jl-segurayuste/filewhy/compare/v0.2.6...HEAD
+[0.3.0]: https://github.com/jl-segurayuste/filewhy/releases/tag/v0.3.0
 [0.2.6]: https://github.com/jl-segurayuste/filewhy/releases/tag/v0.2.6
 [0.2.5]: https://github.com/jl-segurayuste/filewhy/releases/tag/v0.2.5
 [0.2.4]: https://github.com/jl-segurayuste/filewhy/releases/tag/v0.2.4

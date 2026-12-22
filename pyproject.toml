@@ -1,6 +1,6 @@
 [project]
 name = "filewhy"
-version = "0.2.6"
+version = "0.3.0"
 description = "Agregador de señales de riesgo entre formatos de fichero: identidad real frente a extensión, riesgos de ZIP/JAR/APK y de PDF, sin ejecutar ni extraer nada."
 readme = "README.md"
 license = "MIT"
