@@ -8,6 +8,7 @@ from filewhy import __version__
 from filewhy.plugin import SEVERITIES
 from filewhy.report import to_console, to_json, worst_severity
 from filewhy.runner import analyze_path, discover_checks
+from filewhy.terminal import printable
 
 _SEVERITY_ORDER = {sev: idx for idx, sev in enumerate(SEVERITIES)}
 
@@ -20,6 +21,9 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     # Sin esto, una ruta mal escrita o un check con errata daban «0 hallazgos» y exit 0.
     if not path.exists():
         print(f"error: {path} no existe", file=sys.stderr)
+        return 2
+    if not path.is_file() and not path.is_dir():
+        print(f"error: {path} no es un fichero ni una carpeta", file=sys.stderr)
         return 2
     unknown = ((only or set()) | (skip or set())) - set(discover_checks())
     if unknown:
@@ -38,8 +42,8 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     # y con --fail-on high el CI pasaba por verde.
     failed = sorted({r.path for r in reports for f in r.findings if f.check_error})
     if failed:
-        print(f"error: hubo checks que no se pudieron ejecutar en: {', '.join(failed)} "
-              "(análisis incompleto)", file=sys.stderr)
+        print(printable(f"error: hubo checks que no se pudieron ejecutar en: {', '.join(failed)} "
+                        "(análisis incompleto)"), file=sys.stderr)
         return 2
 
     if args.fail_on:

@@ -7,6 +7,20 @@ release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones an
 
 ## [Sin publicar]
 
+### Seguridad
+- Los nombres y textos de ficheros ajenos se escapan al mostrarlos: podían llevar secuencias que
+  borran líneas de la terminal y esconder un hallazgo.
+- Un ZIP con el índice roto y un PDF sin raíz o con una página rota a propósito salían como limpios.
+  El ZIP se avisa y el PDF se revisa a nivel de bytes.
+
+### Añadido
+- Macros VBA en documentos de Office antiguos (`.doc`, `.xls`, `.ppt`).
+- Nombres engañosos, sueltos o dentro de un ZIP: doble extensión (`factura.pdf.exe`) y caracteres
+  invisibles que cambian el orden del texto.
+
+### Corregido
+- Una ruta que no es fichero ni carpeta (una tubería) sale con código 2 en vez de «0 hallazgos».
+
 ### Interno
 - Descripción del paquete en PyPI igual que la del repositorio (más clara, sin «--»).
 - CI: comprobación de tipos con mypy y cobertura mínima en todos los jobs de tests.

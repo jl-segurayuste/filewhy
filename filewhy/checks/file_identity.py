@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from pathlib import Path
+import re
+from pathlib import Path, PurePosixPath
 
 from filewhy.plugin import Finding
 
@@ -57,6 +58,50 @@ _EXPECTED: dict[str, set[str]] = {
 }
 
 
+_DOCUMENT_SUFFIXES = {
+    ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".txt", ".csv", ".rtf",
+    ".jpg", ".jpeg", ".png", ".gif", ".mp3", ".mp4", ".zip", ".html",
+}
+_RUNNABLE_SUFFIXES = {
+    ".exe", ".scr", ".com", ".pif", ".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf",
+    ".hta", ".lnk", ".msi", ".cpl", ".reg", ".jar",
+}
+# Caracteres que cambian el orden en que se ve el texto: «factura<U+202E>fdp.exe» se lee «facturaexe.pdf»
+_BIDI = re.compile("[\u202a-\u202e\u2066-\u2069]")
+_VBA = "_VBA_PROJECT".encode("utf-16-le")
+_MAX_OLE_BYTES = 256 * 1024 * 1024
+
+
+def deceptive_name(name: str, what: str) -> list[Finding]:
+    """Nombres hechos para que un programa parezca un documento."""
+    if _BIDI.search(name):
+        return [
+            Finding(
+                severity="high",
+                title=f"{what} con el nombre disfrazado: {name}",
+                detail="Lleva caracteres invisibles que cambian el orden del texto: la extensión real es otra.",
+            )
+        ]
+    suffixes = [s.strip().lower() for s in PurePosixPath(name).suffixes[-2:]]
+    if len(suffixes) == 2 and suffixes[0] in _DOCUMENT_SUFFIXES and suffixes[1] in _RUNNABLE_SUFFIXES:
+        return [
+            Finding(
+                severity="high",
+                title=f"{what} con doble extensión: {name}",
+                detail="Es un programa que se hace pasar por un documento (Windows oculta la última extensión).",
+            )
+        ]
+    return []
+
+
+def _has_vba(path: Path) -> bool:
+    try:
+        with path.open("rb") as f:
+            return _VBA in f.read(_MAX_OLE_BYTES)
+    except OSError:
+        return False
+
+
 def detect_real_type(path: Path) -> str | None:
     try:
         with path.open("rb") as f:
@@ -70,24 +115,35 @@ def detect_real_type(path: Path) -> str | None:
 
 
 class FileIdentityCheck:
-    """Compara el tipo real del fichero (firma de bytes) contra lo que su extensión promete."""
+    """Compara el tipo real del fichero (firma de bytes) contra lo que su extensión promete; también
+    nombres engañosos y macros en documentos de Office antiguos."""
 
     name = "file_identity"
 
     def run(self, path: Path) -> list[Finding]:
+        findings = deceptive_name(path.name, "Fichero")
         ext = path.suffix.lower()
         expected = _EXPECTED.get(ext)
-        if expected is None:
-            return []  # extensión no vigilada -- no aplica
-
         real_type = detect_real_type(path)
+        if real_type == _OLE and _has_vba(path):
+            findings.append(
+                Finding(
+                    severity="high",
+                    title="El documento contiene macros VBA",
+                    detail="Se ejecutan al habilitar el contenido -- no habilitarlas sin revisar.",
+                )
+            )
+        if expected is None:
+            return findings  # extensión no vigilada
+
         if real_type is None:
-            return []  # no reconocido -- podría ser texto plano legítimo, no forzar
+            return findings  # no reconocido -- podría ser texto plano legítimo, no forzar
 
         if real_type in expected:
-            return []
+            return findings
 
         return [
+            *findings,
             Finding(
                 severity="high",
                 title=f"Extensión '{ext}' pero el contenido real es {real_type}",

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 from filewhy.plugin import SEVERITIES, FileReport
+from filewhy.terminal import printable
 
 _SEVERITY_ORDER = {sev: idx for idx, sev in enumerate(SEVERITIES)}
 
@@ -31,7 +32,7 @@ def to_console(reports: list[FileReport]) -> str:
 
     total = sum(len(r.findings) for r in reports)
     lines.append(f"Total: {total} hallazgo(s) en {len(with_findings)} de {len(reports)} fichero(s).")
-    return "\n".join(lines)
+    return "\n".join(printable(line) for line in lines)
 
 
 def to_json(reports: list[FileReport]) -> str:

@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 
 from filewhy.plugin import Finding
 
@@ -132,7 +131,7 @@ class PdfRiskCheck:
 
         try:
             reader = PdfReader(path)
-        except (PdfReadError, OSError, ValueError):
+        except Exception:  # noqa: BLE001 -- pypdf lanza de todo con un PDF roto a propósito
             return _raw_scan(path)
 
         findings: list[Finding] = []
@@ -161,8 +160,10 @@ class PdfRiskCheck:
 
         try:
             catalog = reader.trailer["/Root"]
-        except (KeyError, PdfReadError):
-            return findings
+            if not hasattr(_resolve(catalog), "get"):
+                raise KeyError("/Root")
+        except Exception:  # noqa: BLE001 -- ídem
+            return findings + _raw_scan(path)
 
         names = catalog.get("/Names", {}) if hasattr(catalog, "get") else {}
 
@@ -211,8 +212,9 @@ class PdfRiskCheck:
                     where = f"un enlace o anotación de la página {number}"
                     actions += [(where, a) for a in _iter_actions(annot.get("/A"))]
                     actions += [(where, a) for a in _additional_actions(annot)]
-        except (PdfReadError, KeyError, AttributeError, TypeError, ValueError):
-            pass
+        except Exception:  # noqa: BLE001 -- ídem
+            # Una página rota a propósito cortaba aquí la revisión y el resto no se miraba
+            findings += [f for f in _raw_scan(path) if f.title not in {g.title for g in findings}]
 
         seen: set[tuple[str, str]] = set()
         for where, action in actions:

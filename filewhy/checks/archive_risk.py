@@ -5,6 +5,7 @@ import stat
 import zipfile
 from pathlib import Path
 
+from filewhy.checks.file_identity import deceptive_name
 from filewhy.plugin import Finding
 
 _EXECUTABLE_SUFFIXES = {
@@ -49,8 +50,15 @@ class ArchiveRiskCheck:
                 infos = zf.infolist()
                 for info in infos:
                     findings.extend(self._check_member(info))
-        except (zipfile.BadZipFile, OSError, EOFError):
-            return []
+        except (zipfile.BadZipFile, OSError, EOFError, ValueError, NotImplementedError):
+            # Otros programas pueden abrirlo igual: darlo por limpio era justo lo que busca quien lo rompe
+            return [
+                Finding(
+                    severity="medium",
+                    title="Archivo ZIP dañado o manipulado: no se pudo leer su índice",
+                    detail="No se ha podido revisar qué contiene -- no abrirlo sin más.",
+                )
+            ]
 
         # Bomba repartida en muchos miembros (cada uno por debajo del umbral individual)
         total = sum(i.file_size for i in infos)
@@ -69,10 +77,10 @@ class ArchiveRiskCheck:
         return findings
 
     def _check_member(self, info: zipfile.ZipInfo) -> list[Finding]:
-        findings: list[Finding] = []
         name = info.filename
 
         normalized = name.replace("\\", "/")
+        findings = deceptive_name(normalized.rsplit("/", 1)[-1], "Miembro")
         if name.startswith("/") or _WINDOWS_DRIVE.match(name) or ".." in Path(normalized).parts:
             findings.append(
                 Finding(
