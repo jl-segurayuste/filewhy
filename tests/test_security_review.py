@@ -41,11 +41,13 @@ def test_macros_en_office_antiguo(tmp_path):
     assert titles(tmp_path / "b.doc") == ""
 
 
-def test_zip_con_el_indice_roto_no_sale_limpio(tmp_path):
+def test_zip_con_el_indice_roto_no_sale_limpio(tmp_path, monkeypatch):
     p = tmp_path / "a.zip"
     with zipfile.ZipFile(p, "w") as z:
         z.writestr("virus.exe", "x")
     p.write_bytes(p.read_bytes().replace(b"PK\x01\x02", b"PK\x01\x09"))
+    assert "dañado" in titles(p)
+    monkeypatch.setattr(zipfile, "is_zipfile", lambda _p: False)  # como en Python 3.14
     assert "dañado" in titles(p)
 
 

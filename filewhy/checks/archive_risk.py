@@ -5,7 +5,7 @@ import stat
 import zipfile
 from pathlib import Path
 
-from filewhy.checks.file_identity import deceptive_name
+from filewhy.checks.file_identity import deceptive_name, detect_real_type
 from filewhy.plugin import Finding
 
 _EXECUTABLE_SUFFIXES = {
@@ -28,6 +28,12 @@ _BOMB_TOTAL_BYTES = 1024 ** 3
 # Path(name).parts.
 _WINDOWS_DRIVE = re.compile(r"^[A-Za-z]:[\\/]")
 
+_DAMAGED = Finding(
+    severity="medium",
+    title="Archivo ZIP dañado o manipulado: no se pudo leer su índice",
+    detail="No se ha podido revisar qué contiene -- no abrirlo sin más.",
+)
+
 
 class ArchiveRiskCheck:
     """Riesgos estructurales en ZIP/JAR/APK/DOCX/XLSX (todos son contenedores ZIP):
@@ -40,7 +46,8 @@ class ArchiveRiskCheck:
     def run(self, path: Path) -> list[Finding]:
         try:
             if not zipfile.is_zipfile(path):
-                return []
+                # Desde Python 3.14 también da False con el índice roto: no basta para decir «no es un ZIP»
+                return [_DAMAGED] if detect_real_type(path) == "ZIP" else []
         except OSError:
             return []
 
@@ -52,13 +59,7 @@ class ArchiveRiskCheck:
                     findings.extend(self._check_member(info))
         except (zipfile.BadZipFile, OSError, EOFError, ValueError, NotImplementedError):
             # Otros programas pueden abrirlo igual: darlo por limpio era justo lo que busca quien lo rompe
-            return [
-                Finding(
-                    severity="medium",
-                    title="Archivo ZIP dañado o manipulado: no se pudo leer su índice",
-                    detail="No se ha podido revisar qué contiene -- no abrirlo sin más.",
-                )
-            ]
+            return [_DAMAGED]
 
         # Bomba repartida en muchos miembros (cada uno por debajo del umbral individual)
         total = sum(i.file_size for i in infos)
